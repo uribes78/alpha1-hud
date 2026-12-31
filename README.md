@@ -483,3 +483,9 @@ Limitaciones conocidas:
 - Con varios monitores la bandeja del sistema solo aparece en una barra.
 - El lanzador en abanico solo se dibuja en el monitor principal (Polybar sí
   abre una barra por monitor).
+
+## Licencia
+
+ALPHA-1 HUD se distribuye bajo la licencia
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). El texto completo
+está en el archivo [`LICENSE`](LICENSE).
