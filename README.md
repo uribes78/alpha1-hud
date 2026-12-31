@@ -10,13 +10,15 @@ Picom ≥ 10, Rofi 1.7, Dunst 1.9).
 
 ![Escritorio](docs/preview-desktop.png)
 
-| Lanzador en abanico | Rofi |
+| Lanzador en abanico | Centro de control |
 | --- | --- |
-| ![Lanzador](docs/preview-launcher.png) | ![Rofi](docs/preview-rofi.png) |
-
-| Menú de energía | Notificaciones |
-| --- | --- |
-| ![Energía](docs/preview-power.png) | ![Notificaciones](docs/preview-notify.png) |
+| ![Lanzador](docs/preview-launcher.png) | ![Centro de control](docs/preview-control.png) |
+| **Calendario** | **Notificaciones** |
+| ![Calendario](docs/preview-calendar.png) | ![Notificaciones](docs/preview-notify.png) |
+| **Chuleta de atajos (rofi)** | **Menú de energía** |
+| ![Rofi](docs/preview-rofi.png) | ![Energía](docs/preview-power.png) |
+| **Pantalla de bloqueo** | |
+| ![Bloqueo](docs/preview-lock.png) | |
 
 ## Instalación
 
