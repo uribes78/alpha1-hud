@@ -1,0 +1,97 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ALPHA-1 HUD · rofi/themes/power.rasi
+   Menú de energía horizontal (5 botones) para scripts/powermenu.sh.
+   Colores en formato #RRGGBBAA.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Menú de energía: sin iconos (rofi dmenu pintaría un recuadro blanco). */
+configuration {
+    show-icons: false;
+}
+
+* {
+    /* rofi usa #RRGGBBAA (no #AARRGGBB): los dos últimos dígitos son el alfa. */
+    bg:          #070d12f5;
+    bg-soft:     #0b141bff;
+    bg-sel:      #52e3ff2b;
+    line:        #1c3340ff;
+    cyan:        #52e3ffff;
+    cyan-dim:    #2b93adff;
+    ice:         #e8f7ffff;
+    steel:       #8fb3c4ff;
+    dim:         #567383ff;
+    red:         #ff4d5eff;
+    transparent: #00000000;
+}
+
+window {
+    width:            780px;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @cyan-dim;
+    border-radius:    12px;
+    padding:          0px;
+    spacing:          0px;
+    location:         center;
+    y-offset:         -48px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    padding:  0px;
+    spacing:  0px;
+}
+
+inputbar {
+    children:         [ prompt ];
+    background-color: @bg-soft;
+    padding:          14px 20px 12px 20px;
+}
+
+prompt {
+    background-color: @transparent;
+    text-color:       @cyan;
+    font:             "JetBrainsMono Nerd Font Bold 11";
+}
+
+listview {
+    columns:          5;
+    lines:            1;
+    spacing:          8px;
+    padding:          14px 16px 16px 16px;
+    scrollbar:        false;
+    /* Evita el fondo blanco que rofi 1.7.5 pinta con transparent en contenedores. */
+    background-color: @bg;
+}
+
+element {
+    padding:          14px 4px;
+    border:           1px;
+    border-color:     @transparent;
+    border-radius:    7px;
+    background-color: @bg-soft;
+    text-color:       @steel;
+}
+
+element-text {
+    background-color: @transparent;
+    text-color:       inherit;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}
+
+element normal.normal {
+    background-color: @bg-soft;
+    text-color:       @steel;
+}
+
+element alternate.normal {
+    background-color: @bg-soft;
+    text-color:       @steel;
+}
+
+element selected.normal {
+    background-color: @bg-sel;
+    text-color:       @ice;
+    border-color:     @cyan;
+}

@@ -1,0 +1,46 @@
+# ┌──────────────────────────────────────────────────────────────────────────┐
+# │  ALPHA-1 // GRID OS — configuración de i3                                │
+# │  Estética HUD (Tron 2010 / Jason Bourne) para i3 + Polybar + Picom       │
+# │                                                                          │
+# │  Punto de entrada. El tema está dividido en conf.d/:                     │
+# │    00-theme.conf        colores, fuentes, gaps y decoración              │
+# │    10-keybindings.conf  atajos de teclado y modos                        │
+# │    20-window-rules.conf reglas de ventanas, asignaciones y flotantes     │
+# │    30-autostart.conf    arranque de picom, polybar, dunst, lanzador HUD  │
+# └──────────────────────────────────────────────────────────────────────────┘
+
+# ── Variables del tema ──────────────────────────────────────────────────────
+# IMPORTANTE: i3 solo hereda variables del archivo padre hacia los includes,
+# nunca al revés. Por eso todas las variables compartidas ($mod, $hud, $ws…)
+# se definen aquí, en el archivo principal, antes del include.
+set $mod            Mod4
+set $term           ~/.config/alpha-hud/scripts/terminal.sh
+set $hud            ~/.config/alpha-hud
+set $wallpaper      ~/.config/alpha-hud/wallpaper/alpha1-hud-1920x1080.png
+
+# Paleta ALPHA-1 (para replicarla en el resto del tema, ver README)
+set $bg             #070d12
+set $panel          #0b141b
+set $raised         #0f1d27
+set $line           #1c3340
+set $cyan           #52e3ff
+set $cyan_dim       #2b93ad
+set $ice            #e8f7ff
+set $steel          #8fb3c4
+set $amber          #ffb454
+set $red            #ff4d5e
+
+# Espacios de trabajo: nombres de dos dígitos (Polybar los muestra 01 … 10)
+set $ws1   01
+set $ws2   02
+set $ws3   03
+set $ws4   04
+set $ws5   05
+set $ws6   06
+set $ws7   07
+set $ws8   08
+set $ws9   09
+set $ws10  10
+
+# ── Módulos del tema ────────────────────────────────────────────────────────
+include ~/.config/i3/conf.d/*.conf

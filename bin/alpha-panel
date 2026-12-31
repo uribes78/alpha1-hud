@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+#  ALPHA-1 HUD · alpha-panel (CLI)
+#  Se instala como symlink en ~/.local/bin/alpha-panel.
+#  Uso: alpha-panel [control|calendar|close]
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." 2>/dev/null && pwd || true)"
+HOST=""
+for candidate in \
+    "$ROOT/widgets/alpha_panel.py" \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/alpha-hud/widgets/alpha_panel.py"; do
+    if [ -f "$candidate" ]; then HOST="$candidate"; break; fi
+done
+if [ -z "$HOST" ]; then
+    echo "alpha-panel: no encuentro alpha_panel.py (¿ejecutaste install.sh?)" >&2
+    exit 1
+fi
+PY=/usr/bin/python3
+[ -x "$PY" ] || PY="$(command -v python3 || true)"
+[ -n "$PY" ] || { echo "alpha-panel: no se encontró python3" >&2; exit 1; }
+exec "$PY" "$HOST" "$@"

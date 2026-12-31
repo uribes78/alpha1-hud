@@ -1,0 +1,150 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ALPHA-1 HUD · rofi/themes/hud.rasi
+   Panel HUD para rofi 1.7.x: fondo azul-noche translúcido, borde cian,
+   rejilla de 2 columnas con iconos y selector de modo inferior.
+   Colores en formato #RRGGBBAA.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* rofi usa #RRGGBBAA (no #AARRGGBB): los dos últimos dígitos son el alfa. */
+* {
+    bg:          #070d12f5;
+    bg-soft:     #0b141bff;
+    bg-sel:      #52e3ff2b;
+    line:        #1c3340ff;
+    cyan:        #52e3ffff;
+    cyan-dim:    #2b93adff;
+    ice:         #e8f7ffff;
+    steel:       #8fb3c4ff;
+    dim:         #567383ff;
+    amber:       #ffb454ff;
+    red:         #ff4d5eff;
+    transparent: #00000000;
+}
+
+window {
+    width:            740px;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @cyan-dim;
+    border-radius:    12px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+mainbox {
+    children: [ inputbar, message, listview, mode-switcher ];
+    padding:  0px;
+    spacing:  0px;
+}
+
+inputbar {
+    children:         [ prompt, entry ];
+    background-color: @bg-soft;
+    padding:          16px 20px 14px 18px;
+    spacing:          14px;
+}
+
+prompt {
+    background-color: @transparent;
+    text-color:       @cyan;
+    font:             "JetBrainsMono Nerd Font Bold 13";
+}
+
+entry {
+    background-color: @transparent;
+    text-color:       @ice;
+    font:             "JetBrainsMono Nerd Font 13";
+    placeholder:      "buscar…";
+    placeholder-color: @dim;
+}
+
+listview {
+    columns:          2;
+    lines:            7;
+    spacing:          8px;
+    padding:          14px 16px;
+    fixed-height:     false;
+    scrollbar:        false;
+    /* Ojo: con background-color: transparent rofi 1.7.5 pinta blanco el hueco
+       entre elementos; usar el color del panel evita ese artefacto. */
+    background-color: @bg;
+}
+
+element {
+    children:         [ element-icon, element-text ];
+    background-color: @bg-soft;
+    text-color:       @steel;
+    padding:          10px 12px;
+    spacing:          12px;
+    border:           1px;
+    border-color:     @transparent;
+    border-radius:    7px;
+}
+
+element-icon {
+    size:             30px;
+    background-color: @transparent;
+}
+
+element-text {
+    background-color: @transparent;
+    text-color:       inherit;
+    vertical-align:   0.5;
+}
+
+element normal.normal {
+    background-color: @bg-soft;
+    text-color:       @steel;
+}
+
+element alternate.normal {
+    background-color: @bg-soft;
+    text-color:       @steel;
+}
+
+element selected.normal {
+    background-color: @bg-sel;
+    text-color:       @ice;
+    border-color:     @cyan;
+}
+
+message {
+    background-color: @bg-soft;
+    margin:           0px;
+    padding:          8px 28px;
+    border:           1px 0px;
+    border-color:     @line;
+    text-color:       @amber;
+}
+
+textbox {
+    background-color: transparent;
+    text-color:       #8fb3c4;
+    font:             "JetBrainsMono Nerd Font 9";
+}
+
+error-message {
+    padding:          14px;
+    background-color: #0b141b;
+    text-color:       #ff4d5e;
+}
+
+mode-switcher {
+    children:         [ button ];
+    spacing:          8px;
+    padding:          0px 16px 14px 16px;
+    background-color: @bg;
+}
+
+button {
+    padding:          8px 14px;
+    border-radius:    6px;
+    background-color: @bg-soft;
+    text-color:       @steel;
+    font:             "JetBrainsMono Nerd Font Bold 10";
+}
+
+button selected {
+    background-color: @cyan;
+    text-color:       @bg;
+}

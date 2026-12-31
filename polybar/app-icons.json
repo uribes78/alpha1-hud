@@ -1,0 +1,28 @@
+{
+  "_comment": "Icono por aplicaci\u00f3n para los escritorios de la barra. Clave: expresi\u00f3n regular (sin distinguir may\u00fasculas) sobre la clase de la ventana (xprop WM_CLASS). Valor: glifo de Nerd Font. La primera coincidencia gana. Tras editar: ~/.config/polybar/launch.sh",
+  "default": "\uf2d0",
+  "apps": {
+    "firefox": "\uf269",
+    "chrom|brave|vivaldi|opera|edge": "\uf268",
+    "terminal|kitty|alacritty|wezterm|xterm|konsole|tilix": "\uf120",
+    "code|codium|phoenix|sublime|jetbrains|idea|pycharm|nvim|vim|emacs|gedit|xed": "\uf121",
+    "nemo|nautilus|thunar|dolphin|pcmanfm|file-roller": "\uf07b",
+    "telegram": "\uf2c6",
+    "whatsapp": "\uf232",
+    "slack": "\uf198",
+    "discord|element|signal|teams|zoom": "\uf086",
+    "thunderbird|evolution|geary|mail": "\uf0e0",
+    "vlc|mpv|celluloid|totem": "\uf03d",
+    "rhythmbox|spotify|audacious|lollypop": "\uf001",
+    "obs": "\uf030",
+    "libreoffice|soffice|onlyoffice|wps": "\uf15c",
+    "evince|xreader|okular|zathura|atril": "\uf1c1",
+    "gimp|inkscape|krita|pix|eog|xviewer|feh": "\uf03e",
+    "steam|lutris|heroic|retroarch": "\uf1b6",
+    "anydesk|remmina|rustdesk|teamviewer|virt-manager|virtualbox|putty": "\uf108",
+    "dbeaver|pgadmin|mysql-workbench": "\uf1c0",
+    "postman|insomnia": "\uf1d8",
+    "pavucontrol|blueman|nm-connection|settings|cinnamon-settings|mintupdate|system-monitor": "\uf013",
+    "calculator|galculator": "\uf1ec"
+  }
+}

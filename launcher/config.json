@@ -1,0 +1,80 @@
+{
+  "_comment": "ALPHA-1 HUD · configuración del lanzador en abanico. Cada app usa 'desktop' (id .desktop para gtk-launch) o 'cmd' (orden de shell). Los glifos son de JetBrainsMono Nerd Font. 'backend': auto (Qt si está instalado, si no GTK), qt o gtk. 'hide_missing': oculta las apps que no están instaladas. 'autohide': esconde el botón flotante cuando una ventana ocupa su sitio (se sigue abriendo con Super+Espacio o el botón GRID). Tras editar: alpha-launcher restart.",
+  "backend": "auto",
+  "hide_missing": true,
+  "autohide": true,
+  "anchor": "top-left",
+  "font": "JetBrainsMono Nerd Font",
+  "fan_radius": 148,
+  "apps_radius": 252,
+  "edge_gap": 8,
+  "top_offset": 50,
+  "sizes": {
+    "closed": 112,
+    "top-left": [430, 424],
+    "top-center": [790, 424]
+  },
+  "categories": [
+    {
+      "label": "DESARROLLO",
+      "glyph": "\uf121",
+      "apps": [
+        { "label": "Terminal", "glyph": "\uf120", "cmd": "~/.config/alpha-hud/scripts/terminal.sh" },
+        { "label": "Neovim", "glyph": "\uf1c9", "desktop": "nvim.desktop" },
+        { "label": "Phoenix", "glyph": "\uf044", "desktop": "PhoenixCode.desktop" },
+        { "label": "Codium", "glyph": "\uf121", "desktop": "codium.desktop" }
+      ]
+    },
+    {
+      "label": "WEB",
+      "glyph": "\uf0ac",
+      "apps": [
+        { "label": "Firefox", "glyph": "\uf269", "desktop": "firefox.desktop" },
+        { "label": "Brave", "glyph": "\uf0ac", "desktop": "brave-browser.desktop" },
+        { "label": "Vivaldi", "glyph": "\uf0c1", "desktop": "vivaldi-stable.desktop" }
+      ]
+    },
+    {
+      "label": "MEDIA",
+      "glyph": "\uf008",
+      "apps": [
+        { "label": "VLC", "glyph": "\uf03d", "desktop": "vlc.desktop" },
+        { "label": "Celluloid", "glyph": "\uf008", "desktop": "io.github.celluloid_player.Celluloid.desktop" },
+        { "label": "Rhythmbox", "glyph": "\uf001", "desktop": "org.gnome.Rhythmbox3.desktop" },
+        { "label": "Pix", "glyph": "\uf03e", "desktop": "pix.desktop" },
+        { "label": "OBS", "glyph": "\uf030", "desktop": "com.obsproject.Studio.desktop" }
+      ]
+    },
+    {
+      "label": "SISTEMA",
+      "glyph": "\uf085",
+      "apps": [
+        { "label": "Monitor", "glyph": "\uf0e4", "desktop": "org.gnome.SystemMonitor.desktop" },
+        { "label": "Ajustes", "glyph": "\uf1de", "desktop": "cinnamon-settings.desktop" },
+        { "label": "Update", "glyph": "\uf019", "desktop": "mintupdate.desktop" },
+        { "label": "Calculadora", "glyph": "\uf1ec", "desktop": "org.gnome.Calculator.desktop" },
+        { "label": "Volumen", "glyph": "\uf028", "desktop": "pavucontrol.desktop" },
+        { "label": "Bluetooth", "glyph": "\uf293", "desktop": "blueman-manager.desktop" }
+      ]
+    },
+    {
+      "label": "ARCHIVOS",
+      "glyph": "\uf07c",
+      "apps": [
+        { "label": "Archivos", "glyph": "\uf07b", "desktop": "nemo.desktop" },
+        { "label": "LibreOffice", "glyph": "\uf15c", "desktop": "libreoffice-startcenter.desktop" },
+        { "label": "Captura", "glyph": "\uf030", "desktop": "org.gnome.Screenshot.desktop" },
+        { "label": "Papelera", "glyph": "\uf1f8", "cmd": "nemo trash:///" }
+      ]
+    },
+    {
+      "label": "COMUNICACIÓN",
+      "glyph": "\uf1d8",
+      "apps": [
+        { "label": "Telegram", "glyph": "\uf1d3", "desktop": "org.telegram.desktop._6238e7faeef543a49b0c7d53a3a81634.desktop" },
+        { "label": "Thunderbird", "glyph": "\uf0e0", "desktop": "thunderbird.desktop" },
+        { "label": "Warpinator", "glyph": "\uf0c2", "desktop": "org.x.Warpinator.desktop" }
+      ]
+    }
+  ]
+}

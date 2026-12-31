@@ -1,0 +1,31 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ALPHA-1 HUD · rofi/config.rasi
+   Lanzador de aplicaciones (drun), ejecutor (run) y conmutador de ventanas.
+   El aspecto vive en themes/hud.rasi. Los colores rasi son #RRGGBBAA.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+configuration {
+    modi:                   "drun,run,window";
+    show-icons:             true;
+    icon-theme:             "Papirus-Dark";
+
+    display-drun:           "▸ APPS";
+    display-run:            "▸ EXEC";
+    display-window:         "▸ WINDOWS";
+    drun-display-format:    "{name}";
+    drun-match-fields:      "name,generic,exec,categories,keywords";
+    window-format:          "{w}   {c}   {t}";
+
+    terminal:               "kitty";
+    matching:               "fuzzy";
+    sort:                   true;
+    sort-matching:          true;
+    case-sensitive:         false;
+    cycle:                  true;
+
+    /* Atajos: se usan los de serie de rofi (flechas, Enter, Esc, Ctrl+Tab
+       para cambiar de modo, Ctrl+j/k, etc.). No los sobreescribas aquí sin
+       consultar `man rofi` para no chocar con los atajos por defecto. */
+}
+
+@theme "hud"

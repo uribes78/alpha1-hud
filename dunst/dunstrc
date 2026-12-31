@@ -1,0 +1,109 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  ALPHA-1 HUD · dunstrc
+#  Notificaciones HUD: tarjetas oscuras, borde cian, barra de progreso cian.
+#  Los colores usan formato #RRGGBBAA (alfa al final).
+# ═══════════════════════════════════════════════════════════════════════════
+
+[global]
+    monitor = 0
+    follow = none
+
+    # Geometría: tarjetas de 380 px bajo la barra flotante (44 px + margen)
+    width = 380
+    height = 300
+    origin = top-right
+    offset = 12x52
+    scale = 0
+    notification_limit = 4
+
+    # Barra de progreso (se usa con: notify-send -h int:value:65 ...)
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 1
+    progress_bar_min_width = 240
+    progress_bar_max_width = 340
+    progress_bar_corner_radius = 4
+    progress_bar_horizontal_alignment = center
+
+    # Tarjeta
+    transparency = 0
+    frame_width = 1
+    frame_color = "#2b93ad"
+    gap_size = 8
+    separator_height = 0
+    corner_radius = 10
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 12
+    icon_corner_radius = 6
+    highlight = "#52e3ff"
+
+    # Tipografía y contenido
+    font = JetBrainsMono Nerd Font 10
+    line_height = 3
+    markup = full
+    format = "<span font_desc='JetBrainsMono Nerd Font Bold 8' foreground='#2b93ad' letter_spacing='1024'>ALPHA-1 // NOTIFY</span>\n<span font_desc='JetBrainsMono Nerd Font Bold 10' foreground='#e8f7ff'>%s</span>\n<span foreground='#8fb3c4'>%b</span>"
+    alignment = left
+    vertical_alignment = center
+    ellipsize = end
+    ignore_newline = no
+
+    # Iconos
+    icon_position = left
+    icon_theme = "Papirus-Dark"
+    enable_recursive_icon_lookup = true
+    min_icon_size = 28
+    max_icon_size = 40
+
+    # Comportamiento
+    sort = yes
+    indicate_hidden = yes
+    idle_threshold = 120
+    show_age_threshold = 60
+    stack_duplicates = true
+    sticky_history = yes
+    history_length = 20
+    show_indicators = yes
+    always_run_script = true
+    ignore_dbusclose = false
+
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_current
+    mouse_right_click = close_all
+
+    dmenu = rofi -dmenu -p "NOTIFICACIONES"
+    browser = xdg-open
+
+    title = Dunst
+    class = Dunst
+
+[urgency_low]
+    background = "#0b141bf2"
+    foreground = "#8fb3c4"
+    frame_color = "#1c3340"
+    highlight = "#2b93ad"
+    timeout = 5
+
+[urgency_normal]
+    background = "#0b141bf2"
+    foreground = "#e8f7ff"
+    frame_color = "#52e3ff"
+    highlight = "#52e3ff"
+    timeout = 8
+
+[urgency_critical]
+    background = "#140b10f2"
+    foreground = "#ffd9dd"
+    frame_color = "#ff4d5e"
+    highlight = "#ff4d5e"
+    timeout = 0
+
+# Los avisos de volumen y brillo (OSD) no se guardan en el historial: así el
+# centro de control solo enseña notificaciones de verdad.
+[alpha_osd_volume]
+    stack_tag = alpha-volume
+    history_ignore = yes
+
+[alpha_osd_brightness]
+    stack_tag = alpha-brightness
+    history_ignore = yes
