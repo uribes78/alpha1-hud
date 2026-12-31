@@ -59,6 +59,8 @@ APT_PACKAGES=(
     nitrogen
     maim
     slop
+    ffmpeg
+    power-profiles-daemon
     pamixer
     pulseaudio-utils
     brightnessctl
@@ -208,9 +210,19 @@ check_deps() {
     fi
 
     # Herramientas opcionales (solo informativo)
-    for cmd in kitty feh nitrogen xwallpaper maim slop pamixer pactl brightnessctl playerctl xclip dex wmctrl; do
+    for cmd in kitty maim slop pamixer pactl brightnessctl playerctl xclip xdotool xrandr nmcli \
+               xss-lock xsecurelock ffmpeg powerprofilesctl; do
         command -v "$cmd" >/dev/null 2>&1 || optional_missing+=("$cmd")
     done
+    # Para el fondo basta con uno de estos
+    if ! command -v feh >/dev/null 2>&1 && ! command -v nitrogen >/dev/null 2>&1 \
+            && ! command -v xwallpaper >/dev/null 2>&1; then
+        optional_missing+=("feh")
+    fi
+    # Los paneles, el escritorio vivo y las utilidades son GTK 3 en Python
+    if ! python3 -c 'import gi; gi.require_version("Gtk", "3.0")' >/dev/null 2>&1; then
+        optional_missing+=("python3-gi/gir1.2-gtk-3.0")
+    fi
 
     if [ "${#missing[@]}" -gt 0 ]; then
         warn "Faltan componentes obligatorios: ${missing[*]}"

@@ -97,10 +97,6 @@ xsetroot -cursor_name left_ptr 2>/dev/null || true
 # 9) (Opcional) aplicaciones autostart del sistema (Telegram, mintupdate…)
 # if command -v dex >/dev/null 2>&1; then dex -a -e i3 >/dev/null 2>&1 || true; fi
 
-# Luz nocturna: si se dejó encendida en el centro de control, se vuelve a
-# aplicar (el servidor X arranca siempre con la gama normal).
-if [ -f "${XDG_CACHE_HOME:-$HOME/.cache}/alpha-hud/nightlight" ]; then
-    xrandr --query | awk '/ connected/{print $1}' | while read -r out; do
-        xrandr --output "$out" --gamma 1.0:0.86:0.68
-    done
-fi
+# Luz nocturna: repone el estado guardado y aplica el horario si lo hay
+# (clic derecho en «Luz nocturna» del centro de control para elegirlo).
+"$HUD/scripts/hudtool.py" night daemon >/dev/null 2>&1 &

@@ -59,9 +59,10 @@ estás dentro).
 `./install.sh --deps` instala esto:
 
 ```bash
-sudo apt install i3 i3lock xss-lock kitty polybar picom dunst rofi \
+sudo apt install i3 i3lock xsecurelock xss-lock kitty polybar picom dunst rofi \
     libnotify-bin libgtk-3-bin xclip xdotool wmctrl dex dconf-cli \
-    x11-xserver-utils x11-utils feh nitrogen maim slop pamixer \
+    x11-xserver-utils x11-utils feh nitrogen maim slop ffmpeg pamixer \
+    power-profiles-daemon \
     pulseaudio-utils brightnessctl playerctl papirus-icon-theme \
     network-manager-gnome python3-pil python3-gi python3-gi-cairo gir1.2-gtk-3.0
 
@@ -97,6 +98,9 @@ fc-cache -f
 | `Super+Tab` | Rofi: ventanas |
 | `Super+N` | Centro de control y notificaciones |
 | `Super+C` | Reloj y calendario |
+| `Ctrl+Impr` | Grabar la pantalla en vídeo (otra vez: parar) |
+| `Ctrl+Shift+Impr` | Grabar una zona |
+| `Super+Ctrl+Impr` | Grabar la ventana activa |
 | `Super+O` | Salida y entrada de sonido |
 | `Super+P` | Pantallas: portátil / externa / extender / duplicar |
 | `Super+Shift+P` | Solo la pantalla del portátil (emergencia) |
@@ -239,6 +243,24 @@ Todas salen en rofi con el tema del HUD (`scripts/hudtool.py`):
   600, y se salta lo que copian los gestores de contraseñas que lo indican.
   Para no tener historial, comenta la línea `clip-daemon` de
   `scripts/autostart.sh`.
+
+### Grabación de pantalla
+
+`Ctrl+Impr` graba toda la pantalla, `Ctrl+Shift+Impr` una zona que eliges y
+`Super+Ctrl+Impr` la ventana activa (`scripts/record.sh`, con `ffmpeg`). La
+misma tecla la detiene; mientras graba, la barra muestra `● REC mm:ss` en rojo
+y un clic ahí también la para. El vídeo (MP4) queda en `Vídeos/Grabaciones` y
+su ruta se copia al portapapeles. Con `ALPHA_RECORD_AUDIO=1` graba también el
+sonido del sistema.
+
+### Luz nocturna con horario
+
+El interruptor «Luz nocturna» del centro de control la enciende y apaga; con
+**clic derecho** (o `hudtool.py night`) se elige un horario: uno de los
+propuestos o el que escribas (`21:30-06:45`). Con horario se enciende y se
+apaga sola a esas horas y al iniciar sesión; un cambio manual entre medias se
+respeta hasta la hora siguiente. El horario se guarda en
+`~/.local/state/alpha-hud/nightlight.conf`.
 
 ### Mosaico automático y terminal desplegable
 

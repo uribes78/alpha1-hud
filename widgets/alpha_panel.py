@@ -283,21 +283,17 @@ def local_ip() -> str:
         return "sin red"
 
 
-# -- luz nocturna (gamma con xrandr; sin dependencias) ----------------------
+# -- luz nocturna: la lógica (y el horario) está en scripts/hudtool.py -------
 def night_on() -> bool:
     return NIGHT_FILE.exists()
 
 
 def set_night(on: bool) -> None:
-    outputs = [ln.split()[0] for ln in run(["xrandr", "--query"]).splitlines() if " connected" in ln]
-    for out in outputs:
-        fire(["xrandr", "--output", out, "--gamma", NIGHT_GAMMA if on else "1:1:1"])
-    try:
+    hud = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "alpha-hud"
+    fire([str(hud / "scripts" / "hudtool.py"), "night", "on" if on else "off"])
+    try:   # el archivo de estado se toca ya, para que el interruptor responda al instante
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        if on:
-            NIGHT_FILE.write_text("on\n")
-        else:
-            NIGHT_FILE.unlink(missing_ok=True)
+        NIGHT_FILE.write_text("on\n") if on else NIGHT_FILE.unlink(missing_ok=True)
     except OSError:
         pass
 
@@ -688,6 +684,9 @@ class ControlPanel(Panel):
         self.t_bt = Toggle(G["bt"], "BLUETOOTH", self.toggle_bt)
         self.t_dnd = Toggle(G["dnd"], "NO MOLESTAR", self.toggle_dnd)
         self.t_night = Toggle(G["night"], "LUZ NOCTURNA", self.toggle_night)
+        self.t_night.set_tooltip_text("Clic: encender o apagar · clic derecho: horario")
+        self.t_night.connect("button-press-event",
+                             lambda _w, ev: (self.open_tool("night"), True)[1] if ev.button == 3 else False)
         self.t_mute = Toggle(G["vol"], "SONIDO", self.toggle_mute)
         self.t_mic = Toggle(G["mic"], "MICRÓFONO", self.toggle_mic)
         for i, toggle in enumerate((self.t_wifi, self.t_bt, self.t_dnd, self.t_night, self.t_mute, self.t_mic)):
@@ -888,7 +887,8 @@ class ControlPanel(Panel):
             self.s_bri.set_value(bri)
             self.updating = False
             self.l_bri.set_text(f"{bri}%")
-        self.t_night.update(night_on(), "cálida" if night_on() else "apagada")
+        self.t_night.update(night_on(), hudtool.night_status_text() if hudtool else
+                            ("cálida" if night_on() else "apagada"))
 
     def refresh_slow(self) -> None:
         """Lecturas que lanzan procesos: se hacen fuera del hilo gráfico."""

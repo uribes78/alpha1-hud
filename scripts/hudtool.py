@@ -11,6 +11,8 @@
 #     hudtool.py audio         elegir salida y entrada de sonido (Super+O)
 #     hudtool.py display       pantallas: portátil / externa / extender / duplicar (Super+P)
 #     hudtool.py display internal    solo la del portátil, sin preguntar (Super+Shift+P)
+#     hudtool.py night [on|off|toggle|menu|status]   luz nocturna y su horario
+#     hudtool.py night daemon  aplica el horario (lo lanza autostart.sh)
 #     hudtool.py power [perfil]      perfil de energía (ahorro / equilibrado / rendimiento)
 #
 #  Todo usa el tema rofi/themes/hud.rasi. El resultado elegido se copia al
@@ -618,6 +620,7 @@ def apply_display(args):
         env = {k: v for k, v in os.environ.items() if k not in ("ALPHA_LAUNCHER_DAEMON", "GDK_BACKEND")}
         hud = CONFIG / "alpha-hud"
         for cmd in ([str(CONFIG / "polybar" / "launch.sh")], [str(hud / "scripts" / "wallpaper.sh")],
+                    [sys.executable, os.path.abspath(__file__), "night", "apply"],
                     [str(Path.home() / ".local/bin/alpha-launcher"), "restart"]):
             try:
                 subprocess.Popen(cmd, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
@@ -684,14 +687,192 @@ def cmd_display():
     return 0
 
 
-COMMANDS = {"audio": cmd_audio, "power": cmd_power, "display": cmd_display,
+# ── luz nocturna (gamma con xrandr) y horario ──────────────────────────────
+NIGHT_GAMMA = "1.0:0.86:0.68"
+NIGHT_FILE = CACHE / "nightlight"                 # existe = encendida
+NIGHT_CONF = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "alpha-hud" / "nightlight.conf"
+NIGHT_PRESETS = (("19:00", "07:00"), ("20:00", "06:30"), ("21:00", "07:00"), ("22:00", "06:00"))
+
+
+def night_on():
+    return NIGHT_FILE.exists()
+
+
+def night_apply(on):
+    """Pone o quita el tono cálido en todas las pantallas (sin tocar el estado guardado)."""
+    try:
+        text = subprocess.run(["xrandr", "--query"], capture_output=True, text=True, timeout=6).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    for line in text.splitlines():
+        if " connected" in line:
+            subprocess.run(["xrandr", "--output", line.split()[0], "--gamma", NIGHT_GAMMA if on else "1:1:1"],
+                           check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def set_night(on):
+    night_apply(on)
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        if on:
+            NIGHT_FILE.write_text("on\n")
+        else:
+            NIGHT_FILE.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _hhmm(text):
+    """«19:30» o «1930» o «19» -> minutos desde medianoche, o None."""
+    import re
+    m = re.fullmatch(r"\s*(\d{1,2})(?:[:.h]?(\d{2}))?\s*", str(text))
+    if not m:
+        return None
+    hours, minutes = int(m.group(1)), int(m.group(2) or 0)
+    return hours * 60 + minutes if hours < 24 and minutes < 60 else None
+
+
+def _fmt(minutes):
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def night_schedule():
+    """(inicio, fin) en minutos, o None si no hay horario."""
+    try:
+        start, end = NIGHT_CONF.read_text(encoding="utf-8").split()[:2]
+    except (OSError, ValueError):
+        return None
+    a, b = _hhmm(start), _hhmm(end)
+    return (a, b) if a is not None and b is not None and a != b else None
+
+
+def set_night_schedule(start, end):
+    """start/end en minutos; None, None quita el horario."""
+    try:
+        if start is None:
+            NIGHT_CONF.unlink(missing_ok=True)
+        else:
+            NIGHT_CONF.parent.mkdir(parents=True, exist_ok=True)
+            NIGHT_CONF.write_text(f"{_fmt(start)} {_fmt(end)}\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def night_wanted(schedule, now_minutes):
+    start, end = schedule
+    if start < end:
+        return start <= now_minutes < end
+    return now_minutes >= start or now_minutes < end      # cruza la medianoche
+
+
+def night_status_text():
+    sched = night_schedule()
+    if sched:
+        return f"{'cálida' if night_on() else 'apagada'} · {_fmt(sched[0])}–{_fmt(sched[1])}"
+    return "cálida" if night_on() else "apagada"
+
+
+def _now_minutes():
+    import time
+    t = time.localtime()
+    return t.tm_hour * 60 + t.tm_min
+
+
+def night_daemon():
+    """Al entrar: repone el estado. Luego enciende y apaga al cruzar cada hora del horario.
+
+    Solo actúa en los cruces, así que un cambio manual entre medias se respeta
+    hasta el siguiente.
+    """
+    import time
+    pidfile = RUNTIME / "night.pid"
+    try:
+        old = int(pidfile.read_text())
+        if b"hudtool.py" in Path(f"/proc/{old}/cmdline").read_bytes():
+            return 0
+    except (OSError, ValueError):
+        pass
+    RUNTIME.mkdir(parents=True, exist_ok=True)
+    pidfile.write_text(f"{os.getpid()}\n")
+    sched = night_schedule()
+    last = night_wanted(sched, _now_minutes()) if sched else None
+    if sched:
+        set_night(last)                          # al iniciar sesión manda el horario
+    elif night_on():
+        night_apply(True)                        # X arranca siempre con la gama normal
+    try:
+        while True:
+            time.sleep(30)
+            sched = night_schedule()
+            if not sched:
+                last = None
+                continue
+            wanted = night_wanted(sched, _now_minutes())
+            if last is None:                     # el horario se acaba de activar
+                last = wanted
+                set_night(wanted)
+            elif wanted != last:
+                last = wanted
+                set_night(wanted)
+                notify("LUZ NOCTURNA", "encendida (horario)" if wanted else "apagada (horario)")
+    finally:
+        pidfile.unlink(missing_ok=True)
+
+
+def cmd_night():
+    action = sys.argv[2].lower() if len(sys.argv) > 2 else "menu"
+    if action == "daemon":
+        return night_daemon()
+    if action == "status":
+        print(night_status_text())
+        return 0
+    if action == "apply":                        # tras cambiar de pantallas
+        night_apply(night_on())
+        return 0
+    if action in ("on", "off", "toggle"):
+        set_night(action == "on" or (action == "toggle" and not night_on()))
+        return 0
+    sched = night_schedule()
+    rows = ["\uf186   Apagar ahora" if night_on() else "\uf186   Encender ahora"]
+    for a, b in NIGHT_PRESETS:
+        mark = "\uf00c" if sched == (_hhmm(a), _hhmm(b)) else " "
+        rows.append(f"\uf017   Horario {a} – {b}   {mark}")
+    rows.append("\uf00d   Sin horario" + ("" if sched else "   \uf00c"))
+    current = f"Horario actual: {_fmt(sched[0])} – {_fmt(sched[1])}" if sched else "Sin horario"
+    code, text = rofi(rows, "▸ LUZ NOCTURNA", mesg=f"{current} · para otro, escribe  21:30-06:45  y pulsa Intro",
+                      width="38%")
+    if code != 0 or not text.strip():
+        return 0
+    if text in rows:
+        index = rows.index(text)
+        if index == 0:
+            set_night(not night_on())
+            return 0
+        if index == len(rows) - 1:
+            set_night_schedule(None, None)
+            notify("LUZ NOCTURNA", "Horario quitado")
+            return 0
+        a, b = (_hhmm(v) for v in NIGHT_PRESETS[index - 1])
+    else:
+        parts = text.replace("–", "-").replace(" a ", "-").split("-")
+        a, b = (_hhmm(parts[0]), _hhmm(parts[1])) if len(parts) == 2 else (None, None)
+        if a is None or b is None or a == b:
+            notify("LUZ NOCTURNA", f"No entiendo «{text.strip()}». Ejemplo: 21:30-06:45")
+            return 1
+    set_night_schedule(a, b)
+    set_night(night_wanted((a, b), _now_minutes()))
+    notify("LUZ NOCTURNA", f"Horario {_fmt(a)} – {_fmt(b)}")
+    return 0
+
+
+COMMANDS = {"night": cmd_night, "audio": cmd_audio, "power": cmd_power, "display": cmd_display,
             "calc": cmd_calc, "emoji": cmd_emoji, "wifi": cmd_wifi, "clip": cmd_clip,
             "clip-daemon": cmd_clip_daemon, "clip-clear": cmd_clip_clear}
 
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else ""
     if name not in COMMANDS:
-        sys.stderr.write("uso: hudtool.py calc | emoji | wifi | clip | clip-daemon | clip-clear | audio | display | power\n")
+        sys.stderr.write("uso: hudtool.py calc | emoji | wifi | clip | clip-daemon | clip-clear | audio | display | power | night\n")
         sys.exit(2)
     try:
         sys.exit(COMMANDS[name]())
